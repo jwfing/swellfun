@@ -6,11 +6,13 @@ let package = Package(
     platforms: [.macOS("15.0")],
     products: [
         .library(name: "SwellFunCore", targets: ["SwellFunCore"]),
-        .executable(name: "swellfun", targets: ["SwellFunCLI"])
+        .executable(name: "swellfun", targets: ["SwellFunCLI"]),
+        .executable(name: "SwellFunDesktop", targets: ["SwellFunDesktop"])
     ],
     targets: [
         .target(name: "SwellFunCore"),
         .executableTarget(name: "SwellFunCLI", dependencies: ["SwellFunCore"]),
+        .executableTarget(name: "SwellFunDesktop", dependencies: ["SwellFunCore"]),
         .testTarget(name: "SwellFunCoreTests", dependencies: ["SwellFunCore"])
     ]
 )

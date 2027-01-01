@@ -19,6 +19,16 @@ public enum RuntimeSupport {
         throw Failure("No executable wine and wineserver pair found. Pass the exact Wine bin directory.")
     }
 
+    public static func checkPrefix(_ prefix: URL) throws {
+        for path in ["system.reg", "drive_c/windows/system32", "drive_c/windows/syswow64"] {
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: prefix.appendingPathComponent(path).path, isDirectory: &isDirectory),
+                  isDirectory.boolValue == (path != "system.reg") else {
+                throw Failure("Incomplete WoW64 prefix at \(prefix.path), missing \(path). Check the bottle log.")
+            }
+        }
+    }
+
     public static func environment(runtime: Runtime, prefix: URL?, backend: Backend = .wined3d,
                                    base: [String: String] = ProcessInfo.processInfo.environment) -> [String: String] {
         var env = base.filter { !$0.key.hasPrefix("WINE") && !$0.key.hasPrefix("DXVK_") && !$0.key.hasPrefix("DXMT_") }
@@ -52,14 +62,8 @@ public enum RuntimeSupport {
     // No shell interpolation. The Wine executable and its matching wineserver
     // are always taken from the registered runtime.
     public static func run(_ executable: URL, args: [String], environment: [String: String], log: URL,
-                           cwd: URL? = nil) throws {
-        let fm = FileManager.default
-        if !fm.fileExists(atPath: log.path) {
-            guard fm.createFile(atPath: log.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
-                throw Failure("Could not create log: " + log.path)
-            }
-        }
-        let fd = open(log.path, O_WRONLY | O_APPEND | O_NOFOLLOW)
+                           cwd: URL? = nil, acceptExit: (Int32) -> Bool = { _ in false }) throws {
+        let fd = open(log.path, O_WRONLY | O_CREAT | O_APPEND | O_NOFOLLOW, 0o600)
         guard fd >= 0 else { throw Failure("Could not open log for append: " + log.path) }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         defer { try? handle.close() }
@@ -75,7 +79,8 @@ public enum RuntimeSupport {
         try process.run()
         process.waitUntilExit()
         let status = process.terminationStatus
-        try handle.write(contentsOf: Data(("[" + timestamp + "] exit " + String(status) + "\n").utf8))
-        guard status == 0 else { throw Failure("Wine process exited with status " + String(status) + ". See " + log.path) }
+        let finished = ISO8601DateFormatter().string(from: Date())
+        try handle.write(contentsOf: Data(("[" + finished + "] exit " + String(status) + "\n").utf8))
+        guard status == 0 || (process.terminationReason == .exit && acceptExit(status)) else { throw Failure("Wine process exited with status " + String(status) + ". See " + log.path) }
     }
 }

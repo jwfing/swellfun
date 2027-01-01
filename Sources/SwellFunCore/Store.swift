@@ -98,6 +98,23 @@ public struct Store {
         return value
     }
 
+    private var selection: URL { root.appendingPathComponent("steam-bottle.json") }
+
+    public func steamBottleID() throws -> String {
+        guard fm.fileExists(atPath: selection.path) else { return "steam" }
+        let id = try load(String.self, from: selection)
+        try validateID(id)
+        return id
+    }
+
+    public func selectSteamBottle(_ id: String) throws {
+        _ = try bottle(id)
+        let prefix = try prefix(id)
+        try RuntimeSupport.checkPrefix(prefix)
+        _ = try Steam.executable(prefix: prefix)
+        try save(id, to: selection)
+    }
+
     public func listBottles() throws -> [Bottle] {
         try prepare()
         return try fm.contentsOfDirectory(atPath: bottles.path).sorted().compactMap { id in
