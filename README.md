@@ -4,14 +4,18 @@ SwellFun 是一个在 Apple Silicon Mac 上运行 Windows 版 Steam 和游戏的
 
 在 macOS 27.2.1、Rosetta 和 WineCX 4.9.1 上，已验证 Steam 登录和游戏下载。《Kena: Bridge of Spirits》2.08 使用 DX11 和 DXMT 后，实测主菜单、3D 背景和声音正常。尚未系统测试长时间游玩、存档读写、手柄或其他游戏。
 
-## 首次使用
+[《Kena》DXMT 与 D3DMetal 性能基准](docs/benchmarks/kena-2027-01-01/README.md)记录了 720p 主菜单的帧率、帧间隔和整机 GPU 占用率，附分段采样数据。D3DMetal 只在临时环境中测试。
 
-准备一台运行 macOS 15 或更高版本的 Apple Silicon Mac，安装 Rosetta 和带有 Swift 5.9 或更高版本的 Xcode 或命令行工具。首次安装需要联网，请为引擎、Steam 和游戏预留空间。
+## 下载与首次使用
 
-1. 在 Finder 双击仓库根目录的 **SwellFun.command**。它会编译、签名并打开 `.build/SwellFun.app`。本机构建未经 Apple 公证。以后可直接打开这个 App。
+准备一台运行 macOS 15 或更高版本的 Apple Silicon Mac，并安装 [Rosetta](https://support.apple.com/zh-cn/102527)。推荐使用 macOS 26 或 27。首次安装需要联网，请为引擎、Steam 和游戏预留空间。
+
+1. 下载 [SwellFun-0.1.0-arm64.zip](https://github.com/jwfing/swellfun/releases/download/v0.1.0/SwellFun-0.1.0-arm64.zip)，解压后将 **SwellFun.app** 拖到「应用程序」并打开。预编译版无需安装 Xcode。此版本使用本地签名，未经 Apple 公证，macOS 可能阻止首次打开。
 2. 点击 **下载并安装**。安装脚本会下载并校验 Wine 引擎和 [Valve 的 Windows 安装程序](https://store.steampowered.com/about/)，再创建独立的 Windows 环境。
 3. 点击 **打开 Steam**。首次更新可能分几轮，期间 Steam 会自动重启。等登录页出现后，在 Steam 窗口中登录并下载游戏。
 4. 下载完成后回到 SwellFun，点击 **刷新**，再点击游戏旁的 **启动**。也可输入 Steam App ID，点击 **按 ID 启动**。首次运行《Kena》请从 SwellFun 启动，以便应用游戏专用配置。
+
+如果选择从源码构建，请先安装带有 Swift 5.9 或更高版本的 Xcode 或命令行工具，然后双击仓库根目录的 **SwellFun.command**。它会编译、签名并打开 `.build/SwellFun.app`。之后从第 2 步继续。
 
 安装脚本根据系统版本选择引擎。每个环境（Bottle）都有独立的虚拟 C 盘、注册表、登录状态和本地游戏库。
 
